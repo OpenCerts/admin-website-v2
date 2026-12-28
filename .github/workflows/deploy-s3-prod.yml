@@ -12,6 +12,11 @@ jobs:
     name: Build and Deploy to S3 (Prod)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # prod only deploys from master: the prod AWS role only trusts runs on master
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: read
+      id-token: write # lets the job request a GitHub OIDC token to assume the AWS role
 
     steps:
       - name: Checkout
@@ -44,11 +49,11 @@ jobs:
         env:
           VITE_GTM_CONTAINER_ID: ${{ secrets.GTM_CONTAINER_ID }}
 
-      - name: Configure AWS credentials
+      - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ secrets.AWS_OPENCERTS_ROLE_ARN_PROD }}
+          role-session-name: opencerts-admin-website-v2-prod-${{ github.run_id }}
           aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Sync assets to S3
