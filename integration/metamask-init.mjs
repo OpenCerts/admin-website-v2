@@ -57,9 +57,8 @@ export const metamaskInit = async () => {
       headless: false,
       puppeteerOptions: {
         args: ["--no-sandbox"],
-        // Deliberately NOT using process.env.PUPPETEER_EXEC_PATH here: the
-        // puppeteer-headful Docker image points it at the system's current
-        // google-chrome-stable, which no longer supports the Manifest V2
+        // Deliberately NOT pointing executablePath at the system's current
+        // google-chrome-stable: it no longer supports the Manifest V2
         // extension format this pinned MetaMask build uses. Puppeteer's own
         // bundled Chrome (pinned to a version from when MV2 still worked)
         // is fetched by the integration:prefetch-chromium script instead.

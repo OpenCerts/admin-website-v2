@@ -42,11 +42,8 @@ jobs:
         run: npm run test
 
       - name: Integration - dappeteer
-        uses: mujo-code/puppeteer-headful@master
-        env:
-          CI: "true"
-        with:
-          args: npm run integration:dappeteer
+        # headful Chromium (needed for the MetaMask extension) runs against a virtual display
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24" npm run integration:dappeteer
 
       - name: Upload integration debug screenshot
         if: always()
